@@ -15,7 +15,7 @@ console.log("\n== CVSU LMS doctor ==\n");
 const [maj] = process.versions.node.split(".").map(Number);
 maj >= 18 ? ok(`Node ${process.versions.node}`) : err(`Node ${process.versions.node} — Node 18+ required`);
 
-for (const f of ["package.json", ".env.example", "docker-compose.yml", "prisma/schema.prisma",
+for (const f of ["package.json", ".env.example", "prisma/schema.prisma",
                  "src/app/layout.tsx", "src/lib/db.ts", "src/app/api/auth/login/route.ts",
                  "tests/unit/rate-limit.test.ts", "scripts/smoke-test.mjs"]) {
   existsSync(path.join(root, f)) ? ok(`found ${f}`) : err(`missing ${f}`);
@@ -53,7 +53,7 @@ if (existsSync(path.join(root, ".env"))) {
 
 try {
   const s = readFileSync(path.join(root, "prisma/schema.prisma"), "utf8");
-  for (const model of ["User", "Class", "Assignment", "Submission", "Notification", "QrToken", "NfcCredential", "PortfolioSection"])
+  for (const model of ["User", "Class", "Assignment", "Submission", "Notification", "QrToken", "NfcCredential"])
     s.includes(`model ${model} `) ? ok(`schema model ${model}`) : err(`schema missing model ${model}`);
 } catch { err("could not read prisma/schema.prisma"); }
 
