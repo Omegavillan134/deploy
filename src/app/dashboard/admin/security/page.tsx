@@ -27,6 +27,7 @@ export default async function SecurityDashboardPage() {
         <p className="text-sm text-ink-soft mt-1">Suspicious activity, failed logins, and rate-limit hits.</p>
       </div>
 
+      {/* Stat boxes — equal width, no awkward empty 4th column */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {stats.map((s) => (
           <div key={s.label} className="card px-4 py-4 text-center">
@@ -36,6 +37,7 @@ export default async function SecurityDashboardPage() {
         ))}
       </div>
 
+      {/* Recent events */}
       <div className="card overflow-hidden">
         <h2 className="px-4 pt-4 pb-2 font-bold text-forest-900">Recent events</h2>
         <div className="overflow-x-auto">
@@ -80,6 +82,7 @@ export default async function SecurityDashboardPage() {
         </div>
       </div>
 
+      {/* Audit log */}
       <div className="card overflow-hidden">
         <h2 className="px-4 pt-4 pb-2 font-bold text-forest-900">Audit log (sensitive reads/writes)</h2>
         <div className="overflow-x-auto">
