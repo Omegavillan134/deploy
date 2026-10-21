@@ -37,7 +37,6 @@ export default async function SecurityDashboardPage() {
         ))}
       </div>
 
-      {/* Recent events */}
       <div className="card overflow-hidden">
         <h2 className="px-4 pt-4 pb-2 font-bold text-forest-900">Recent events</h2>
         <div className="overflow-x-auto">
@@ -82,7 +81,6 @@ export default async function SecurityDashboardPage() {
         </div>
       </div>
 
-      {/* Audit log */}
       <div className="card overflow-hidden">
         <h2 className="px-4 pt-4 pb-2 font-bold text-forest-900">Audit log (sensitive reads/writes)</h2>
         <div className="overflow-x-auto">
