@@ -81,7 +81,7 @@ export default function DashboardShell({
     <div className="min-h-screen bg-mint-50/40">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-mint-100 bg-white lg:flex">
         <div className="flex h-16 items-center gap-3 px-6 border-b border-mint-100">
-          <img src="/logo.png" alt="C" className="w-9 h-9 rounded-xl object-cover" />
+          <img src="/logo.png" alt="CVSU LMS" className="w-9 h-9 rounded-xl object-cover" />
           <span className="leading-tight">
             <span className="block font-extrabold text-forest-900">CVSU LMS</span>
             <span className="block text-[10px] text-ink-soft">Learning Management System</span>
@@ -245,7 +245,7 @@ export default function DashboardShell({
       </nav>
 
       <main className="lg:pl-64 pb-16 lg:pb-0">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">{children}</div>
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
       </main>
       <InstallApp />
     </div>
