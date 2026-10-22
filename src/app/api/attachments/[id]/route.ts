@@ -32,4 +32,37 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
       "Cache-Control": "private, no-store",
     },
   });
+
+  export async function DELETE(_: Request, { params }: { params: { id: string } }) {
+    {
+      const user = await getSessionUser();
+      if (!user) return Response.json({ error: "Not found." }, { status: 404 });
+
+      const att = await db.attachment.findUnique({
+        where: { id: params.id },
+        include: { submission: { include: { assignment: true } } },
+      });
+      if (!att) return Response.json({ error: "Not found." }, { status: 404 });
+
+      if (att.submissionId) {
+        if (att.submission?.studentId !== user.id)
+          return Response.json({ error: "Not found." }, { status: 404 });
+        const s = att.submission;
+        if (s.status === "GRADED")
+          return Response.json({ error: "This submission has been graded and can no longer be changed." }, { status: 403 });
+        if (s.status === "SUBMITTED" || s.status === "LATE") {
+          const pastDue = s.assignment.dueAt ? new Date() > s.assignment.dueAt : false;
+          if (pastDue)
+            return Response.json({ error: "The due date has passed. You cannot remove files." }, { status: 403 });
+          return Response.json({ error: "Unhand your work first before removing files." }, { status: 403 });
+        }
+      } else {
+        if (user.role !== "TEACHER" && user.role !== "ADMIN")
+          return Response.json({ error: "Not found." }, { status: 404 });
+      }
+
+      await db.attachment.delete({ where: { id: att.id } });
+      return Response.json({ ok: true });
+    }
+  }
 }

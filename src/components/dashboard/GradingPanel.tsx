@@ -55,11 +55,11 @@ export default function GradingPanel({
                 <p className="text-sm font-bold text-ink">{s.studentName}</p>
                 <p className="text-xs text-ink-soft">{new Date(s.submittedAt).toLocaleString()}</p>
               </div>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                s.status === "GRADED" ? "bg-mint-100 text-forest-800"
-                : s.status === "RETURNED" ? "bg-amber-50 text-amber-700"
-                : "bg-sky-50 text-sky-700"
-              }`}>{s.status.replace("_", " ").toLowerCase()}</span>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${s.status === "GRADED" ? "bg-mint-100 text-forest-800"
+                  : s.status === "RETURNED" ? "bg-amber-50 text-amber-700"
+                    : s.status === "LATE" ? "bg-red-50 text-red-700"
+                      : "bg-sky-50 text-sky-700"
+                }`}>{s.status.replace("_", " ").toLowerCase()}</span>
             </div>
             {s.body && <p className="mt-3 rounded-xl bg-mint-50/60 p-4 text-sm text-ink whitespace-pre-wrap">{s.body}</p>}
             {s.attachments.length > 0 && (

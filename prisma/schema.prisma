@@ -20,6 +20,7 @@ enum Visibility {
 }
 
 enum SubmissionStatus {
+  DRAFT
   SUBMITTED
   LATE
   RETURNED
@@ -176,13 +177,15 @@ model Submission {
   studentId    String
   student      User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
   body         String?
-  status       SubmissionStatus @default(SUBMITTED)
+  status       SubmissionStatus @default(DRAFT)
   grade        Float?
   feedback     String?
   submittedAt  DateTime         @default(now())
+  handedInAt   DateTime?
   returnedAt   DateTime?
   attachments  Attachment[]
 
+  @@unique([assignmentId, studentId])
   @@index([assignmentId])
   @@index([studentId])
 }
