@@ -1,3 +1,4 @@
+import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legal";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ pending: vi.fn(), claim: vi.fn(), transaction: vi.fn(), remove: vi.fn(), attempts: vi.fn(), existing: vi.fn(), create: vi.fn(), approval: vi.fn(), enroll: vi.fn(), establish: vi.fn() }));
@@ -11,7 +12,7 @@ vi.mock("@/lib/auth/session", () => ({ publicUser: (user: { id: string }) => ({ 
 vi.mock("@/lib/admin-notifications", () => ({ notifyTeacherApproval: mocks.approval }));
 import { POST } from "@/app/api/auth/register/verify/route";
 
-const request = (code = "123456") => new Request("http://localhost/api/auth/register/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "teacher@cvsu.edu.ph", code }) });
+const request = (code = "123456") => new Request("http://localhost/api/auth/register/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "teacher@cvsu.edu.ph", code, acceptTerms: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION }) });
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.claim.mockResolvedValue({ count: 1 });
@@ -23,6 +24,23 @@ beforeEach(() => {
 });
 
 describe("teacher approval alerts after email verification", () => {
+  it.each([
+    { acceptTerms: false },
+    { acceptTerms: undefined },
+    { acceptTerms: "true" },
+    { termsVersion: "old-version" },
+    { privacyVersion: "old-version" },
+  ])("requires current policy acceptance before account creation: %j", async overrides => {
+    const response = await POST(new Request("http://localhost/api/auth/register/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "teacher@cvsu.edu.ph", code: "123456", acceptTerms: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, ...overrides }) }));
+    expect(response.status).toBe(400);
+    expect(mocks.pending).not.toHaveBeenCalled();
+    expect(mocks.claim).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+  it("records the accepted versions and server timestamp with the verified account", async () => {
+    expect((await POST(request())).status).toBe(201);
+    expect(mocks.create).toHaveBeenCalledWith({ data: expect.objectContaining({ agreement: { create: { termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, acceptedAt: expect.any(Date) } } }) });
+  });
   it("rejects a code already claimed by a simultaneous verification", async () => {
     mocks.claim.mockResolvedValue({ count: 0 });
     expect((await POST(request())).status).toBe(401);

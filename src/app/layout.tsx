@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import PwaRegister from "@/components/PwaRegister";
 import ThemeProvider from "@/components/ThemeProvider";
+import CookieNotice from "@/components/CookieNotice";
 import { themeBootstrap } from "@/lib/theme";
 import "./globals.css";
 
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         <PwaRegister />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider><CookieNotice>{children}</CookieNotice></ThemeProvider>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legal";
 vi.mock("@/lib/human-check", () => ({ verifyHuman: async () => null }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ user: vi.fn(), device: vi.fn(), otp: vi.fn(), create: vi.fn(), consume: vi.fn(), pending: vi.fn(), updatePending: vi.fn(), upsertPending: vi.fn(), expirePending: vi.fn(), password: vi.fn(), mail: vi.fn(), enroll: vi.fn() }));
@@ -15,7 +16,7 @@ import { POST as register } from "@/app/api/auth/register/route";
 import { POST as forgot } from "@/app/api/auth/forgot/route";
 import { POST as legacyRequest } from "@/app/api/auth/otp/request/route";
 const now = new Date("2026-11-16T00:00:00+08:00");
-const request = (body: object) => new Request("http://localhost/api/auth/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const request = (body: object) => new Request("http://localhost/api/auth/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acceptTerms: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, ...body }) });
 const account = { id: "one", email: "one@cvsu.edu.ph", role: "STUDENT", approved: true, passwordHash: "hashed-password" };
 const pending = () => ({ id: "code-1", userId: "one", email: account.email, passwordHash: "hashed-password", firstName: "First", lastName: "Last", studentNumber: "2026-00001", role: "STUDENT", attempts: 2, consumedAt: null, createdAt: new Date(now.getTime() - 300000), expiresAt: new Date(now.getTime() + 300000) });
 beforeEach(() => {
@@ -25,6 +26,19 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 describe("reuse an unexpired code for the same account", () => {
+  it.each([
+    { acceptTerms: false },
+    { acceptTerms: undefined },
+    { acceptTerms: "true" },
+    { termsVersion: "old-version" },
+    { privacyVersion: "old-version" },
+  ])("rejects registration without current policy acceptance: %j", async overrides => {
+    const response = await register(request({ firstName: "First", lastName: "Last", studentNumber: "2026-00001", email: account.email, password: "ValidPassword1", role: "STUDENT", ...overrides }));
+    expect(response.status).toBe(400);
+    expect(mocks.user).not.toHaveBeenCalled();
+    expect(mocks.upsertPending).not.toHaveBeenCalled();
+    expect(mocks.mail).not.toHaveBeenCalled();
+  });
   it("does not issue login codes through the legacy route without a password", async () => {
     expect((await legacyRequest(request({ email: account.email }))).status).toBe(400);
     expect(mocks.mail).not.toHaveBeenCalled(); expect(mocks.create).not.toHaveBeenCalled(); expect(mocks.user).not.toHaveBeenCalled();

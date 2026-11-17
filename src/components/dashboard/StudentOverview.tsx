@@ -58,7 +58,7 @@ export default async function StudentOverview({
       <OverviewClasses classes={enrollments.map(({ class: c }) => ({ id: c.id, name: c.name, section: c.section, students: c._count.enrollments, teacher: c.teacher.firstName + " " + c.teacher.lastName }))} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card flex min-h-[12rem] flex-col p-5">
+        <section className="card flex h-64 min-h-0 flex-col overflow-hidden p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-forest-900 flex items-center gap-2"><Icon name="pending_actions" className="text-forest-700" /> Due soon</h2>
             <Link href="/dashboard/assignments" aria-label="View all assignments" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-forest-800 hover:bg-mint-50">View all <Icon name="arrow_forward" className="text-base" /></Link>
@@ -66,7 +66,7 @@ export default async function StudentOverview({
           {todo.length === 0 ? (
             <div className="flex flex-1 items-center justify-center py-6 text-center"><p className="text-sm text-ink-soft">All caught up. Nothing due.</p></div>
           ) : (
-            <ul className="mt-3 space-y-2 max-h-72 overflow-y-auto hide-scrollbar overscroll-contain">
+            <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto hide-scrollbar overscroll-contain">
               {todo.map((a) => (
                 <li key={a.id}>
                   <Link

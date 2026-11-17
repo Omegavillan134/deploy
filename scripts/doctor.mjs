@@ -52,7 +52,7 @@ if (production) {
   }
 }
 const schema = readFileSync("prisma/schema.prisma", "utf8");
-for (const model of ["User", "UserSettings", "AuthSession", "Device", "OtpCode", "PendingRegistration", "RateLimitBucket", "Class", "Assignment", "Submission", "Notification"]) {
+for (const model of ["User", "UserAgreement", "UserSettings", "AuthSession", "Device", "OtpCode", "PendingRegistration", "RateLimitBucket", "Class", "Assignment", "Submission", "Notification"]) {
   schema.includes(`model ${model} `) ? pass(`${model} is declared`) : fail(`${model} is missing`);
 }
 const ignored = readFileSync(".gitignore", "utf8");

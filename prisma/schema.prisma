@@ -61,6 +61,15 @@ model User {
   otpCodes      OtpCode[]
   enrolledMethods AuthMethodEnrollment[]
   settings      UserSettings?
+  agreement     UserAgreement?
+}
+
+model UserAgreement {
+  userId         String   @id
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  termsVersion   String
+  privacyVersion String
+  acceptedAt     DateTime @default(now())
 }
 
 model UserSettings {

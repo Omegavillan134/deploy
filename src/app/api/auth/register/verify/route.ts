@@ -5,8 +5,10 @@ import { rateLimit } from "@/lib/rate-limit";
 import { hashOtp, establishSession, enrollMethod } from "@/lib/auth/common";
 import { publicUser } from "@/lib/auth/session";
 import { notifyTeacherApproval } from "@/lib/admin-notifications";
+import { agreementFields } from "@/lib/legal";
 
 const schema = z.object({
+  ...agreementFields,
   email: z.string().email(),
   code: z.string().length(6),
 });
@@ -26,7 +28,7 @@ export async function POST(req: Request) {
     );
 
   const parsed = schema.safeParse(body);
-  if (!parsed.success) return Response.json({ error: "Enter the 6-digit code." }, { status: 400 });
+  if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Check your verification details." }, { status: 400 });
 
   const humanError = await verifyHuman(req, body?.humanToken, "register");
   if (humanError) return humanError;
@@ -99,6 +101,7 @@ export async function POST(req: Request) {
           role: pending.role,
           studentNumber: pending.role === "STUDENT" ? pending.studentNumber!.trim() : null,
           approved: pending.role === "STUDENT",
+          agreement: { create: { termsVersion: parsed.data.termsVersion, privacyVersion: parsed.data.privacyVersion, acceptedAt: new Date() } },
         },
       });
     })

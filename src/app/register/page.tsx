@@ -16,9 +16,11 @@ import AuthSubmitButton from "@/components/auth/AuthSubmitButton";
 import AuthToolbar from "@/components/auth/AuthToolbar";
 import styles from "@/components/auth/AuthLayout.module.css";
 import SelectField from "@/components/ui/SelectField";
+import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legal";
 import { requireStudentNumber, studentNumberSchema } from "@/lib/registration-identity";
 
 const schema = z.object({
+  acceptTerms: z.boolean().refine(value => value, "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account."),
   firstName: z.string().min(1, "Required"),
   lastName: z.string().min(1, "Required"),
   email: z
@@ -70,6 +72,7 @@ export default function RegisterPage() {
       password: "",
       role: "STUDENT",
       studentNumber: "",
+      acceptTerms: false,
     },
   });
 
@@ -106,7 +109,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, humanToken: human.token }),
+        body: JSON.stringify({ ...values, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, humanToken: human.token }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not send verification code.");
@@ -131,7 +134,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: pendingEmail, code: values.code, humanToken: human.token }),
+        body: JSON.stringify({ email: pendingEmail, code: values.code, acceptTerms: getValues("acceptTerms"), termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, humanToken: human.token }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Verification failed.");
@@ -157,7 +160,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...getValues(), resend: true, humanToken: human.token }),
+        body: JSON.stringify({ ...getValues(), termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, resend: true, humanToken: human.token }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not resend code.");
@@ -323,8 +326,15 @@ export default function RegisterPage() {
                   <input id="studentNumber" type="text" autoComplete="off" required maxLength={40} aria-required="true" aria-invalid={!!errors.studentNumber} aria-describedby={errors.studentNumber ? "studentNumber-error" : undefined} className="input-field !bg-white" {...register("studentNumber")} />
                   {errors.studentNumber && <p id="studentNumber-error" className="mt-1 text-xs text-red-600">{String(errors.studentNumber.message)}</p>}
                 </div>}
+                <div className={`${styles.agreement} mb-4`}>
+                  <div className="flex items-start gap-3">
+                    <input id="acceptTerms" type="checkbox" required aria-required="true" aria-invalid={!!errors.acceptTerms} aria-describedby={errors.acceptTerms ? "acceptTerms-error" : undefined} className="mt-1 h-5 w-5 shrink-0 accent-forest-800" {...register("acceptTerms")} />
+                    <label htmlFor="acceptTerms" className="text-sm leading-relaxed text-ink">I agree to the <Link href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and acknowledge the <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.</label>
+                  </div>
+                  {errors.acceptTerms && <p id="acceptTerms-error" role="alert" className="mt-1 text-sm text-red-700">{String(errors.acceptTerms.message)}</p>}
+                </div>
                 <HumanCheck key={`${step}-${human.version}`} action="register" onToken={human.setToken} />
-                <AuthSubmitButton disabled={!human.ready} busy={busy} loadingText="Sending code…">Send verification code</AuthSubmitButton>
+                <AuthSubmitButton disabled={!human.ready || !watch("acceptTerms")} busy={busy} loadingText="Sending code…">Send verification code</AuthSubmitButton>
               </div>
             </form>
           ) : (

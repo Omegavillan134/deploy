@@ -8,10 +8,12 @@ import { hashPassword, verifyPassword } from "@/lib/password";
 import { isBreachedPassword } from "@/lib/breach";
 import { activeVerification, verificationCooldown, VERIFICATION_TTL_MS } from "@/lib/auth/verification";
 import { requireStudentNumber, studentNumberSchema } from "@/lib/registration-identity";
+import { agreementFields } from "@/lib/legal";
 
 const ALLOWED_DOMAIN = "cvsu.edu.ph";
 
 const schema = z.object({
+  ...agreementFields,
   firstName: z.string().min(1).max(60),
   lastName: z.string().min(1).max(60),
   email: z

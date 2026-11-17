@@ -1,3 +1,4 @@
+import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legal";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ limit: vi.fn(), human: vi.fn(), user: vi.fn(), code: vi.fn(), pending: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: mocks.limit, clientIp: () => "203.0.113.5" }));
@@ -12,7 +13,7 @@ import { POST as register } from "@/app/api/auth/register/route";
 import { POST as registrationVerify } from "@/app/api/auth/register/verify/route";
 import { POST as forgot } from "@/app/api/auth/forgot/route";
 import { POST as reset } from "@/app/api/auth/reset/route";
-const body = { firstName: "Sample", lastName: "Student", studentNumber: "2026-00001", email: "one@cvsu.edu.ph", password: "ValidPassword12", code: "123456", humanToken: "sample-token" };
+const body = { acceptTerms: true, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, firstName: "Sample", lastName: "Student", studentNumber: "2026-00001", email: "one@cvsu.edu.ph", password: "ValidPassword12", code: "123456", humanToken: "sample-token" };
 const request = () => new Request("https://lms.example.test/api/auth/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const handlers = [login, requestCode, verify, register, registrationVerify, forgot, reset];
 beforeEach(() => { vi.resetAllMocks(); mocks.limit.mockResolvedValue({ ok: true, retryAfterSec: 0 }); mocks.human.mockResolvedValue(Response.json({ error: "Complete the security check." }, { status: 403 })); });

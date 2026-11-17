@@ -20,4 +20,11 @@ CREATE INDEX IF NOT EXISTS "RateLimitBucket_resetAt_idx" ON "RateLimitBucket" ("
 
 ALTER TABLE "PendingRegistration" ADD COLUMN IF NOT EXISTS "studentNumber" TEXT;
 
+CREATE TABLE IF NOT EXISTS "UserAgreement" (
+  "userId" TEXT NOT NULL PRIMARY KEY REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "termsVersion" TEXT NOT NULL,
+  "privacyVersion" TEXT NOT NULL,
+  "acceptedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 COMMIT;

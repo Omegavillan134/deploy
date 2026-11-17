@@ -60,7 +60,7 @@ For an existing database missing the settings, shared rate-limit, or pending-reg
 npm run db:update
 ```
 
-The single `prisma/apply-updates.sql` file combines all three feature updates in one transaction. It is safe to repeat and preserves existing records. Skip it when these additions are already verified in the target database. Preserve existing `_prisma_migrations` history; do not use `migrate reset` or `db push` for routine deployment. Provision the full schema separately for a new empty database. Retired Attendance fields remain in the schema for compatibility; this release does not drop legacy tables or columns.
+The single `prisma/apply-updates.sql` file combines the settings, rate-limit, Student ID, and policy-acceptance updates in one transaction. It is safe to repeat and preserves existing records. Skip it when these additions are already verified in the target database. Preserve existing `_prisma_migrations` history; do not use `migrate reset` or `db push` for routine deployment. Provision the full schema separately for a new empty database. Retired Attendance fields remain in the schema for compatibility; this release does not drop legacy tables or columns.
 
 Commit source code, public assets, tests, the combined database update SQL file, configuration, and `package-lock.json`. Git ignores private environment files, installed dependencies, build output, local Vercel linkage, and generated screenshots. The separate `cvsu-lms-design` prototype stays local and is excluded by the parent folder's ignore file.
 
@@ -101,3 +101,13 @@ A random HttpOnly security cookie identifies a browser for 180 days and remains 
 Cloudflare Turnstile replaces arithmetic CAPTCHA on sign-in, registration, email verification, code resend, and password recovery/reset. Create a Managed Turnstile widget for your production hostname. Configure `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel Production before building/redeploying. Set `NEXTAUTH_URL` to the same HTTPS production hostname. The site key is public and embedded at build time; the secret stays server-side. Production authentication is unavailable until both keys are configured. Keyless local development and the separate read-only preview remain available.
 
 Device and IP limits run before the human check. Account attempts are counted only after the human check succeeds, so requests with missing or forged tokens cannot consume another account's allowance. Tokens are validated server-side for success, action and hostname. Production rejects Cloudflare's public test credentials. Cloudflare rejects expired or already-used tokens, and the form requests a new check after each request. The 10-minute email-code countdown remains separate from the 5-minute Turnstile token expiry. No CAPTCHA guarantees that all bots will be blocked; shared limits continue to apply even if a bot passes the human check.
+
+## Privacy, terms, and cookies
+
+Public notices are available at `/privacy` and `/terms`. The cookie notice explains security cookies and preference storage; its dismiss button is an acknowledgment, not agreement to the Terms. The homepage footer can reopen it.
+
+New registrations require an unchecked-by-default Terms acceptance and Privacy Policy acknowledgment. Both registration endpoints validate the current versions from `src/lib/legal.ts`. Verified accounts record those versions and the server timestamp in `UserAgreement`, in the same transaction that creates the user. Existing accounts are not backfilled or treated as having accepted.
+
+Apply `npm run db:update` to each target database before deploying this registration change. It adds `UserAgreement` without modifying existing records. The configured local Neon database has been updated; confirm Vercel uses that same database or apply the update to its target. No environment keys are needed for these pages or the cookie notice.
+
+Deploy the privacy page before changing the Cloudflare widget to Invisible. Keep server-side Turnstile token validation enabled. Publishing the notice alone does not change the Cloudflare widget mode.
