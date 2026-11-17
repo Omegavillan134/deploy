@@ -1,0 +1,14 @@
+.fill {
+  background-color: #3b6b3e;
+  clip-path: inset(0 100% 0 0);
+  animation: fill-confirmation 3s linear forwards;
+  will-change: clip-path;
+}
+
+@keyframes fill-confirmation {
+  to { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill { animation: none; clip-path: inset(0); }
+}

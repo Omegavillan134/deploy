@@ -1,0 +1,1 @@
+Sample learning material for the local file selection check.
