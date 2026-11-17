@@ -144,7 +144,7 @@ export default function DashboardShell({
       {open && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-[45] bg-black/25 backdrop-blur-[2px] lg:hidden"
             onClick={() => setOpen(false)}
             aria-hidden
           />
@@ -220,7 +220,9 @@ export default function DashboardShell({
       )}
 
       <nav
-        className="dashboard-bottom-nav fixed bottom-0 left-0 right-0 z-40 flex items-stretch justify-around border-t border-mint-100 bg-white/95 backdrop-blur-xl lg:hidden"
+        ref={element => { if (element) element.inert = open; }}
+        aria-hidden={open || undefined}
+        className={`dashboard-bottom-nav fixed bottom-0 left-0 right-0 z-40 flex items-stretch justify-around border-t border-mint-100 bg-white/95 backdrop-blur-xl lg:hidden ${open ? "invisible pointer-events-none select-none" : ""}`}
         aria-label="Mobile"
       >
         {nav[user.role].slice(0, 3).map((l) => (
