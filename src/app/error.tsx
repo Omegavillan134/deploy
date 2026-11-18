@@ -22,7 +22,7 @@ export default function Error({
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <button onClick={() => { router.refresh(); reset(); }} className="btn-primary btn-sm">Try again</button>
-          <a href="/dashboard" className="btn-outline btn-sm">Go to dashboard</a>
+          <a href="/login" className="btn-outline btn-sm">Back to login</a>
         </div>
       </div>
     </main>

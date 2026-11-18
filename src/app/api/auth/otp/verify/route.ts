@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email.toLowerCase() : "";
 
-  const rl = await rateLimit("otp-verify", 3, 10 * 60_000, { req });
+  const rl = await rateLimit("otp-verify", 3, 10 * 60_000, { req }, true);
   if (!rl.ok)
     return Response.json({ error: rl.unavailable ? "The service is temporarily unavailable. Please try again shortly." : `Too many attempts. Retry in ${rl.retryAfterSec}s.` }, { status: rl.unavailable ? 503 : 429, headers: { "Retry-After": String(rl.retryAfterSec) } });
 
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
   const humanError = await verifyHuman(req, body?.humanToken, "login");
   if (humanError) return humanError;
-  const accountLimit = await rateLimit(JSON.stringify(["otp-verify", "account", email.trim().toLowerCase()]), 3, 10 * 60_000);
+  const accountLimit = await rateLimit(JSON.stringify(["otp-verify", "account", email.trim().toLowerCase()]), 3, 10 * 60_000, undefined, true);
   if (!accountLimit.ok) return Response.json({ error: accountLimit.unavailable ? "The service is temporarily unavailable. Please try again shortly." : `Too many attempts. Retry in ${accountLimit.retryAfterSec}s.` }, { status: accountLimit.unavailable ? 503 : 429, headers: { "Retry-After": String(accountLimit.retryAfterSec) } });
 
   const user = await db.user.findUnique({ where: { email } });
@@ -83,6 +83,9 @@ export async function POST(req: Request) {
     state.set(key, entry);
     return Response.json({ error: "Invalid or expired code." }, { status: 401 });
   }
+
+  try { await rl.release?.(); await accountLimit.release?.(); }
+  catch { return Response.json({ error: "The service is temporarily unavailable. Please try again shortly." }, { status: 503 }); }
 
   if (user.role === "TEACHER" && !user.approved)
     return Response.json(

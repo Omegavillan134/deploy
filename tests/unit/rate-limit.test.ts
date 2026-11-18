@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import crypto from "crypto";
-const mocks = vi.hoisted(() => ({ values: new Map<string, string>(), get: vi.fn(), set: vi.fn(), consume: vi.fn(), cleanup: vi.fn() }));
+const mocks = vi.hoisted(() => ({ values: new Map<string, string>(), get: vi.fn(), set: vi.fn(), consume: vi.fn(), cleanup: vi.fn(), release: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: mocks.get, set: mocks.set }) }));
-vi.mock("@/lib/rate-limit-store", () => ({ consumeRateLimitBuckets: mocks.consume, removeExpiredRateLimitBuckets: mocks.cleanup }));
+vi.mock("@/lib/rate-limit-store", () => ({ consumeRateLimitBuckets: mocks.consume, releaseRateLimitReservations: mocks.release, removeExpiredRateLimitBuckets: mocks.cleanup }));
 const load = () => import("@/lib/rate-limit");
 const req = (ip = "203.0.113.7") => new Request("https://lms.example.test/api/auth/login", { headers: { "x-forwarded-for": ip } });
 beforeEach(() => {
@@ -14,6 +14,34 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 describe("shared device and account rate limits", () => {
+  it("releases a successful attempt once while keeping request-volume protection", async () => {
+    const resetAt = "2026-11-18T10:00:00.000Z";
+    mocks.consume.mockImplementation(async (buckets: { keyHash: string }[]) => ({ ok: true, retryAfterSec: 0, reservations: buckets.map(b => ({ keyHash: b.keyHash, resetAt })) }));
+    const { rateLimit } = await load();
+    const result = await rateLimit("login", 3, 300000, { req: req() }, true);
+    const buckets = mocks.consume.mock.calls[0][0];
+    expect(buckets.map((b: { limit: number }) => b.limit)).toEqual([3, 60, 30, 600]);
+    await result.release?.(); await result.release?.();
+    expect(mocks.release).toHaveBeenCalledOnce();
+    expect(mocks.release).toHaveBeenCalledWith(buckets.slice(0, 2).map((b: { keyHash: string }) => ({ keyHash: b.keyHash, resetAt })));
+  });
+  it("releases only this successful request's reservations and only once", async () => {
+    let reservations: { keyHash: string; resetAt: string }[] = [];
+    mocks.consume.mockImplementation(async (buckets: { keyHash: string }[]) => { reservations = buckets.map(b => ({ keyHash: b.keyHash, resetAt: "2026-11-18T10:00:00.000Z" })); return { ok: true, retryAfterSec: 0, reservations }; });
+    const { rateLimit } = await load();
+    const result = await rateLimit("login", 3, 300000, { req: req() }, true);
+    expect(mocks.consume).toHaveBeenCalledWith(expect.any(Array), 300000, true);
+    expect(mocks.release).not.toHaveBeenCalled();
+    await result.release?.(); await result.release?.();
+    expect(mocks.release).toHaveBeenCalledExactlyOnceWith(reservations.slice(0, 2));
+  });
+  it("does not provide a release for a failed or unavailable reservation", async () => {
+    mocks.consume.mockResolvedValue({ ok: false, retryAfterSec: 60 });
+    const { rateLimit } = await load();
+    const result = await rateLimit("login", 3, 300000, { req: req() }, true);
+    expect(result.ok).toBe(false); expect(result.release).toBeUndefined();
+    expect(mocks.release).not.toHaveBeenCalled();
+  });
   it("sets a persistent secure HttpOnly device cookie independent of the network", async () => {
     const { rateLimit, RATE_DEVICE_COOKIE } = await load();
     await rateLimit("login", 3, 300000, { req: req(), account: "one@cvsu.edu.ph" });

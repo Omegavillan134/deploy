@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/ui/Icon";
 import LogoutDialog from "./LogoutDialog";
+import SessionGuard from "./SessionGuard";
 import { useNotificationState } from "./NotificationState";
 import { DashboardRole } from "./DashboardRole";
 import LoadingLayoutMemory from "./LoadingLayoutMemory";
@@ -92,6 +93,7 @@ export default function DashboardShell({
 
   return (
     <DashboardRole.Provider value={user.role}>
+    <SessionGuard />
     <LoadingLayoutMemory key={`${user.id}:${user.role}`}>
     <div className="dashboard-shell fixed inset-0 h-dvh max-h-dvh min-w-0 bg-mint-50/40 overflow-hidden flex flex-col">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col border-r border-mint-100 bg-white lg:flex h-dvh">

@@ -1,9 +1,9 @@
 import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legal";
 vi.mock("@/lib/human-check", () => ({ verifyHuman: async () => null }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ user: vi.fn(), device: vi.fn(), otp: vi.fn(), create: vi.fn(), consume: vi.fn(), pending: vi.fn(), updatePending: vi.fn(), upsertPending: vi.fn(), expirePending: vi.fn(), password: vi.fn(), mail: vi.fn(), enroll: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), device: vi.fn(), otp: vi.fn(), create: vi.fn(), consume: vi.fn(), pending: vi.fn(), updatePending: vi.fn(), upsertPending: vi.fn(), expirePending: vi.fn(), password: vi.fn(), mail: vi.fn(), enroll: vi.fn(), release: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { user: { findUnique: mocks.user }, device: { findUnique: mocks.device }, otpCode: { findFirst: mocks.otp, create: mocks.create, updateMany: mocks.consume }, pendingRegistration: { findUnique: mocks.pending, update: mocks.updatePending, upsert: mocks.upsertPending, updateMany: mocks.expirePending } } }));
-vi.mock("@/lib/rate-limit", () => ({ rateLimit: () => ({ ok: true }), clientIp: () => "192.0.2.12" }));
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: () => ({ ok: true, release: mocks.release }), clientIp: () => "192.0.2.12" }));
 vi.mock("@/lib/auth/common", () => ({ enrollMethod: mocks.enroll, establishSession: vi.fn(), generateOtp: () => "123456", hashOtp: () => "sample-hash" }));
 vi.mock("@/lib/password", () => ({ verifyPassword: mocks.password, hashPassword: () => "hashed-password" }));
 vi.mock("@/lib/mailer", () => ({ sendMail: mocks.mail, signinOtpEmail: () => "Code email", verifyOtpEmail: () => "Verification email" }));
@@ -26,6 +26,25 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 describe("reuse an unexpired code for the same account", () => {
+  it("does not charge correct password checks when switching accounts", async () => {
+    mocks.otp.mockResolvedValue(pending());
+    for (let i=0;i<5;i++) {
+      mocks.user.mockResolvedValue({ ...account, id: "user-"+i, email: "user-"+i+"@cvsu.edu.ph" });
+      expect((await login(request({ email: "user-"+i+"@cvsu.edu.ph", password: "ValidPassword1" }))).status).toBe(200);
+    }
+    expect(mocks.release).toHaveBeenCalledTimes(10);
+  });
+  it("keeps incorrect password attempts charged", async () => {
+    mocks.password.mockResolvedValue(false);
+    expect((await login(request({ email: account.email, password: "IncorrectPassword1" }))).status).toBe(401);
+    expect(mocks.release).not.toHaveBeenCalled();
+  });
+  it("reports a safe service error if a successful attempt cannot be released", async () => {
+    mocks.release.mockRejectedValue(new Error("private storage error"));
+    const response = await login(request({ email: account.email, password: "ValidPassword1" }));
+    expect(response.status).toBe(503); expect(await response.text()).not.toContain("private storage");
+    expect(mocks.mail).not.toHaveBeenCalled();
+  });
   it.each([
     { acceptTerms: false },
     { acceptTerms: undefined },

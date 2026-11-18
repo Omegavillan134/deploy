@@ -20,7 +20,7 @@ beforeEach(() => { vi.resetAllMocks(); mocks.limit.mockResolvedValue({ ok: true,
 describe("authentication protection", () => {
   it.each(handlers)("does not inspect credentials or accounts without a verified human check", async handler => {
     expect((await handler(request())).status).toBe(403); expect(mocks.user).not.toHaveBeenCalled(); expect(mocks.code).not.toHaveBeenCalled(); expect(mocks.pending).not.toHaveBeenCalled(); expect(mocks.limit).toHaveBeenCalledOnce();
-    expect(mocks.limit).toHaveBeenCalledWith(expect.any(String), 3, expect.any(Number), expect.objectContaining({ req: expect.any(Request) }));
+    expect(mocks.limit.mock.calls[0].slice(0, 4)).toEqual([expect.any(String), 3, expect.any(Number), expect.objectContaining({ req: expect.any(Request) })]);
   });
   it.each(handlers)("blocks the next request with a Retry-After header when the shared limit is reached", async handler => {
     mocks.limit.mockResolvedValue({ ok: false, retryAfterSec: 60 }); const response = await handler(request()); expect(response.status).toBe(429); expect(response.headers.get("Retry-After")).toBe("60"); expect(mocks.human).not.toHaveBeenCalled(); expect(mocks.user).not.toHaveBeenCalled();

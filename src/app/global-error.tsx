@@ -14,6 +14,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
             >
               Reload application
             </button>
+            <p><a href="/login" style={{ color: "#1b5e20", fontWeight: 700 }}>Back to login</a></p>
           </div>
         </div>
       </body>

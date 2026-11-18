@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { consumeRateLimitBuckets, removeExpiredRateLimitBuckets, type RateLimitBucket, type RateLimitResult } from "./rate-limit-store";
+import { consumeRateLimitBuckets, releaseRateLimitReservations, removeExpiredRateLimitBuckets, type RateLimitBucket, type RateLimitResult } from "./rate-limit-store";
 
 export const RATE_DEVICE_COOKIE = process.env.NODE_ENV === "production" ? "__Host-cvsu_rate_device" : "cvsu_rate_device";
 const DEVICE_TTL_SECONDS = 180 * 24 * 60 * 60;
@@ -14,7 +14,7 @@ export function rateLimitKey(value: string) {
   return crypto.createHmac("sha256", secret || "local-development-rate-limit").update(value).digest("hex");
 }
 
-export async function rateLimit(key: string, limit: number, windowMs: number, request?: RequestLimit): Promise<RateLimitResult> {
+export async function rateLimit(key: string, limit: number, windowMs: number, request?: RequestLimit, refundable = false): Promise<RateLimitResult> {
   if (!key || !Number.isSafeInteger(limit) || limit < 1 || limit > 10000 || !Number.isSafeInteger(windowMs) || windowMs < 1 || windowMs > 86400000) throw new Error("Invalid rate limit configuration");
   try {
     let buckets: RateLimitBucket[];
@@ -30,9 +30,18 @@ export async function rateLimit(key: string, limit: number, windowMs: number, re
         ...(account ? [{ keyHash: rateLimitKey(JSON.stringify([key, "account", account])), limit }] : []),
       ];
     } else buckets = [{ keyHash: rateLimitKey(key), limit }];
-    const result = await consumeRateLimitBuckets(buckets, windowMs);
+    const attemptKeys = new Set(buckets.map(bucket => bucket.keyHash));
+    if (refundable) buckets = [...buckets, ...buckets.map(bucket => ({ keyHash: rateLimitKey(JSON.stringify(["request-volume", bucket.keyHash])), limit: bucket.limit * 10 }))];
+    const result = refundable ? await consumeRateLimitBuckets(buckets, windowMs, true) : await consumeRateLimitBuckets(buckets, windowMs);
     if (crypto.randomInt(10) === 0) await removeExpiredRateLimitBuckets().catch(() => {});
-    return result;
+    if (!refundable || !result.ok) return result;
+    if (!result.reservations) throw new Error("Rate limit unavailable");
+    let released = false;
+    return { ok: true, retryAfterSec: 0, release: async () => {
+      if (released) return;
+      released = true;
+      await releaseRateLimitReservations(result.reservations!.filter(reservation => attemptKeys.has(reservation.keyHash)));
+    } };
   } catch {
     return { ok: false, retryAfterSec: 30, unavailable: true };
   }

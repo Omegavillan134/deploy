@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ user: vi.fn(), otp: vi.fn(), claim: vi.fn(), failed: vi.fn(), establish: vi.fn(), enroll: vi.fn(), audit: vi.fn(), changePassword: vi.fn(), revoke: vi.fn(), forget: vi.fn(), transaction: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), otp: vi.fn(), claim: vi.fn(), failed: vi.fn(), establish: vi.fn(), enroll: vi.fn(), audit: vi.fn(), changePassword: vi.fn(), revoke: vi.fn(), forget: vi.fn(), transaction: vi.fn(), release: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { user: { findUnique: mocks.user }, otpCode: { findFirst: mocks.otp, updateMany: mocks.claim, update: mocks.failed }, $transaction: mocks.transaction } }));
 vi.mock("@/lib/auth/common", () => ({ hashOtp: () => "hash", establishSession: mocks.establish, enrollMethod: mocks.enroll }));
 vi.mock("@/lib/auth/session", () => ({ publicUser: (user: { id: string }) => ({ id: user.id }) }));
-vi.mock("@/lib/rate-limit", () => ({ rateLimit: () => ({ ok: true }), clientIp: () => "192.0.2.33" }));
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: () => ({ ok: true, release: mocks.release }), clientIp: () => "192.0.2.33" }));
 vi.mock("@/lib/audit", () => ({ audit: mocks.audit, securityEvent: vi.fn() }));
 vi.mock("@/lib/password", () => ({ hashPassword: () => "new-hash" }));
 vi.mock("@/lib/breach", () => ({ isBreachedPassword: async () => false }));
@@ -23,13 +23,14 @@ describe("successful verification consumes and expires codes exactly once", () =
   it("expires a login code immediately and rejects a second claim without another session", async () => {
     mocks.claim.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
     expect((await verify(request())).status).toBe(200);
+    expect(mocks.release).toHaveBeenCalledTimes(2);
     expect((await verify(request())).status).toBe(401);
     expect(mocks.claim).toHaveBeenCalledWith({ where: { id: "code-1", userId: "one", purpose: "LOGIN", codeHash: "hash", consumedAt: null, expiresAt: { gt: now }, attempts: { lt: 3 } }, data: { consumedAt: now, expiresAt: now } });
     expect(mocks.establish).toHaveBeenCalledOnce(); expect(mocks.audit).toHaveBeenCalledOnce();
   });
   it("does not establish a session when a code expires at the current instant", async () => {
     mocks.otp.mockResolvedValue({ id: "code-1", codeHash: "hash", expiresAt: now, attempts: 0 });
-    expect((await verify(request())).status).toBe(401); expect(mocks.establish).not.toHaveBeenCalled();
+    expect((await verify(request())).status).toBe(401); expect(mocks.establish).not.toHaveBeenCalled(); expect(mocks.release).not.toHaveBeenCalled();
   });
   it("consumes a reset code once and revokes sessions and remembered trust atomically", async () => {
     mocks.claim.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });

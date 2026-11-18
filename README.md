@@ -111,3 +111,9 @@ New registrations require an unchecked-by-default Terms acceptance and Privacy P
 Apply `npm run db:update` to each target database before deploying this registration change. It adds `UserAgreement` without modifying existing records. The configured local Neon database has been updated; confirm Vercel uses that same database or apply the update to its target. No environment keys are needed for these pages or the cookie notice.
 
 Deploy the privacy page before changing the Cloudflare widget to Invisible. Keep server-side Turnstile token validation enabled. Publishing the notice alone does not change the Cloudflare widget mode.
+
+## Session expiry and successful sign-ins
+
+The dashboard rechecks the session on navigation, browser focus, reconnection, visibility changes, and once per minute while visible. Only an explicit unauthorized session response returns the browser to login; offline and server failures do not trigger logout. Error pages also provide a Back to login link.
+
+Password sign-in and sign-in code verification reserve the existing three-attempt failure budget atomically. Correct credentials release their own reservation without resetting earlier failures or a newer counter window. A separate request-volume budget remains charged, including for successful requests, to protect against floods. Registration and email-recovery request limits remain in place. This change needs no Prisma schema migration.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,6 +34,8 @@ async function post(url: string, body: unknown) {
 }
 
 export default function LoginCard() {
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => { setSessionExpired(new URL(window.location.href).searchParams.get("reason") === "session-expired"); }, []);
   const router = useRouter();
   const human = useHumanCheck();
   const [step, setStep] = useState<"password" | "code">("password");
@@ -137,6 +139,7 @@ export default function LoginCard() {
         <h1 className="text-2xl font-extrabold text-forest-900 tracking-tight">
           {step === "password" ? "Welcome back" : "Verify your school email"}
         </h1>
+        {sessionExpired && <p role="status" className="mt-3 rounded-lg border border-mint-100 bg-mint-50 p-3 text-sm text-ink">Your session has ended. Please sign in again.</p>}
         {step === "code" && <p className="text-sm text-ink-soft mt-1.5">We sent a 6-digit verification code to {pendingEmail}.</p>}
 
         <div className="flex items-center gap-2 mt-5 mb-5">
