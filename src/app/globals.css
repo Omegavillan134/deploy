@@ -12,21 +12,21 @@ html[data-lms-theme="light"] { color-scheme: light; }
 @layer utilities {
 .lms-dark-tokens {
   color-scheme: dark;
-  --lms-surface: 30 39 34;
-  --lms-page-top: 17 26 21;
-  --lms-field: 18 28 22;
+  --lms-surface: 0 0 0;
+  --lms-page-top: 0 0 0;
+  --lms-field: 12 12 12;
   --lms-ink: 242 247 244;
   --lms-ink-soft: 199 212 204;
   --lms-muted: 188 204 194;
   --lms-forest-text: 182 231 195;
-  --lms-mint-50: 17 26 21;
-  --lms-mint-100: 48 66 55;
-  --lms-mint-200: 109 137 119;
-  --lms-mint-300: 131 160 141;
-  --lms-border-soft: 90 118 101;
-  --lms-divider: 55 73 61;
-  --lms-gray-bg: 42 52 46;
-  --lms-switch-off: 78 92 82;
+  --lms-mint-50: 10 10 10;
+  --lms-mint-100: 34 34 34;
+  --lms-mint-200: 75 75 75;
+  --lms-mint-300: 100 100 100;
+  --lms-border-soft: 82 82 82;
+  --lms-divider: 45 45 45;
+  --lms-gray-bg: 35 35 35;
+  --lms-switch-off: 75 75 75;
   --lms-unread-bg: 39 65 46;
   --lms-unread-hover: 45 75 53;
   --lms-unread-accent: 129 199 132;
@@ -56,7 +56,7 @@ html:not([data-lms-theme]):has([data-lms-saved-theme="dark"]) { @apply lms-dark-
 
 html {
   scroll-behavior: smooth;
-  font-size: 16.5px;
+  font-size: 20px;
   overflow-x: hidden;
 }
 html[data-lms-text-size="large"] { font-size: 18px; }
