@@ -150,6 +150,5 @@ export async function POST(req: Request) {
     requiresVerification: true,
     resendAfterSec: 600,
     expiresAt: expiresAt.toISOString(),
-    ...(process.env.NODE_ENV !== "production" && process.env.ALLOW_DEVCODES === "true" ? { devCode: code } : {}),
   });
 }
