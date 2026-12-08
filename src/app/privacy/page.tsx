@@ -28,10 +28,6 @@ export default function PrivacyPage() {
         </section>
         <section><h2>Why this information is used</h2><p>The LMS uses this information to verify accounts, provide classes and coursework, show grades and notifications, deliver account verification and recovery messages, apply your preferences, and protect accounts against abuse. Your password is protected and is not shown to administrators.</p></section>
         <section><h2>Who can access information</h2><p>Information is shown according to account permissions. Teachers can access coursework and submissions in their classes. Class members can see shared class content and the class roster. Administrators manage accounts and review security and activity records. Avoid including unnecessary personal information in shared content or uploaded files.</p></section>
-        <section id="cloudflare-turnstile"><h2>Cloudflare Turnstile</h2>
-          <p>This website uses Cloudflare Turnstile to distinguish human visitors from automated traffic and help protect sign-in, registration, and account recovery. The check may run invisibly in your browser. Cloudflare processes technical signals, including IP address, browser and connection information, and the site being visited, for this security check.</p>
-          <p className="mt-3">For details about Cloudflare&apos;s processing, see the <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Cloudflare Turnstile Privacy Addendum</a> and <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a>.</p>
-        </section>
         <section><h2>Service providers</h2><p>External service providers help host the LMS, store information, deliver account messages, and protect against automated abuse. They process information needed for these services and may process it outside the Philippines.</p>
           <p className="mt-3">When enabled, we use the Pwned Passwords service to check whether a password appears in known data breaches without sending the password itself.</p>
         </section>

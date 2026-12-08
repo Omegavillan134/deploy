@@ -88,8 +88,8 @@ describe("teacher content management", () => {
     expect(mocks.db.$transaction).not.toHaveBeenCalled();
   });
   it("updates assignment fields without touching submissions", async () => {
-    expect((await edit(form({ title: "Updated", instructions: "Do this", points: "50", dueAt: "2026-11-20T10:00:00.000Z" }), context())).status).toBe(200);
-    expect(mocks.db.assignment.update).toHaveBeenCalledWith({ where: { id: "item-1", classId: "class-1" }, data: { title: "Updated", instructions: "Do this", points: 50, dueAt: new Date("2026-11-20T10:00:00.000Z") } });
+    expect((await edit(form({ title: "Updated", instructions: "Do this", points: "50", dueAt: "2099-11-20T10:00:00.000Z" }), context())).status).toBe(200);
+    expect(mocks.db.assignment.update).toHaveBeenCalledWith({ where: { id: "item-1", classId: "class-1" }, data: { title: "Updated", instructions: "Do this", points: 50, dueAt: new Date("2099-11-20T10:00:00.000Z") } });
   });
   it("escapes announcement text instead of executing markup", async () => {
     expect((await edit(form({ title: "Update", body: '<script>alert("test")</script>\nHello' }), context("announcements"))).status).toBe(200);

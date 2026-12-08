@@ -10,7 +10,6 @@ import Icon from "@/components/ui/Icon";
 import Image from "next/image";
 import useVerificationCountdown from "./useVerificationCountdown";
 import { clearVerification, readVerificationDeadline } from "@/lib/verification-state";
-import HumanCheck, { useHumanCheck } from "@/components/auth/HumanCheck";
 import AuthSubmitButton from "@/components/auth/AuthSubmitButton";
 import AuthToolbar from "./AuthToolbar";
 import VerificationCodeField from "./VerificationCodeField";
@@ -38,7 +37,6 @@ const resetSchema = z
 
 export default function ForgotPasswordCard() {
   const router = useRouter();
-  const human = useHumanCheck();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -69,7 +67,6 @@ export default function ForgotPasswordCard() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
-      human.reset();
       setSubmitting(false);
     }
   };
@@ -84,7 +81,7 @@ export default function ForgotPasswordCard() {
       const res = await fetch("/api/auth/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: v.email, humanToken: human.token }),
+        body: JSON.stringify({ email: v.email }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Request failed.");
@@ -100,7 +97,7 @@ export default function ForgotPasswordCard() {
       const res = await fetch("/api/auth/reset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code: v.code, password: v.password, humanToken: human.token }),
+        body: JSON.stringify({ email, code: v.code, password: v.password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Reset failed.");
@@ -116,7 +113,7 @@ export default function ForgotPasswordCard() {
       const res = await fetch("/api/auth/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, resend: true, humanToken: human.token }),
+        body: JSON.stringify({ email, resend: true}),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not resend.");
@@ -163,8 +160,8 @@ export default function ForgotPasswordCard() {
                 <p className="mt-1 text-xs text-red-600">{emailForm.formState.errors.email.message}</p>
               )}
             </div>
-            <HumanCheck key={`${step}-${human.version}`} action="password-reset" onToken={human.setToken} />
-            <AuthSubmitButton disabled={!human.ready} busy={busy} loadingText="Sending…">Send reset code</AuthSubmitButton>
+            
+            <AuthSubmitButton busy={busy} loadingText="Sending…">Send reset code</AuthSubmitButton>
           </form>
         )}
 
@@ -207,13 +204,13 @@ export default function ForgotPasswordCard() {
                 <p className="mt-1 text-xs text-red-600">{resetForm.formState.errors.confirm.message}</p>
               )}
             </div>
-            <HumanCheck key={`${step}-${human.version}`} action="password-reset" onToken={human.setToken} />
-            <AuthSubmitButton disabled={!human.ready} busy={busy} loadingText="Updating…">Update password</AuthSubmitButton>
+            
+            <AuthSubmitButton busy={busy} loadingText="Updating…">Update password</AuthSubmitButton>
             <p className="text-center text-xs text-ink-soft">
               Didn&apos;t get a code?{" "}
               <button
                 type="button"
-                disabled={resendIn > 0 || busy || !human.ready}
+                disabled={resendIn > 0 || busy}
                 onClick={resend}
                 className="font-bold text-forest-700 hover:underline disabled:opacity-50"
               >

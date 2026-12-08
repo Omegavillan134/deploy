@@ -35,7 +35,6 @@ const nav: Record<Role, { href: string; label: string; icon: string }[]> = {
     { href: "/dashboard/admin/users", label: "Users", icon: "group" },
     { href: "/dashboard/calendar", label: "Calendar", icon: "calendar_month" },
     { href: "/dashboard/admin/holidays", label: "Holidays", icon: "event" },
-    { href: "/dashboard/admin/security", label: "Security", icon: "shield" },
     { href: "/dashboard/classes", label: "All classes", icon: "school" },
     { href: "/dashboard/notifications", label: "Notifications", icon: "notifications" },
     { href: "/dashboard/settings", label: "Settings", icon: "settings" },

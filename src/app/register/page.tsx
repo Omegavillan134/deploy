@@ -11,7 +11,6 @@ import Image from "next/image";
 import VerificationCodeField from "@/components/auth/VerificationCodeField";
 import useVerificationCountdown from "@/components/auth/useVerificationCountdown";
 import { clearVerification } from "@/lib/verification-state";
-import HumanCheck, { useHumanCheck } from "@/components/auth/HumanCheck";
 import AuthSubmitButton from "@/components/auth/AuthSubmitButton";
 import AuthToolbar from "@/components/auth/AuthToolbar";
 import styles from "@/components/auth/AuthLayout.module.css";
@@ -44,7 +43,6 @@ type Details = z.infer<typeof schema>;
 
 export default function RegisterPage() {
   const router = useRouter();
-  const human = useHumanCheck();
   const [step, setStep] = useState<"details" | "code">("details");
   const [pendingEmail, setPendingEmail] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
@@ -109,7 +107,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, humanToken: human.token }),
+        body: JSON.stringify({ ...values, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not send verification code.");
@@ -121,7 +119,6 @@ export default function RegisterPage() {
     } catch (e) {
       setServerError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
-      human.reset();
       setSubmitting(false);
     }
   });
@@ -134,7 +131,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: pendingEmail, code: values.code, acceptTerms: getValues("acceptTerms"), termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, humanToken: human.token }),
+        body: JSON.stringify({ email: pendingEmail, code: values.code, acceptTerms: getValues("acceptTerms"), termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Verification failed.");
@@ -147,7 +144,6 @@ export default function RegisterPage() {
     } catch (e) {
       setServerError(e instanceof Error ? e.message : "Verification failed.");
     } finally {
-      human.reset();
       setSubmitting(false);
     }
   });
@@ -160,7 +156,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...getValues(), termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, resend: true, humanToken: human.token }),
+        body: JSON.stringify({ ...getValues(), termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, resend: true}),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Could not resend code.");
@@ -171,7 +167,6 @@ export default function RegisterPage() {
     } catch (e) {
       setServerError(e instanceof Error ? e.message : "Could not resend code.");
     } finally {
-      human.reset();
       setSubmitting(false);
     }
   };
@@ -333,8 +328,8 @@ export default function RegisterPage() {
                   </div>
                   {errors.acceptTerms && <p id="acceptTerms-error" role="alert" className="mt-1 text-sm text-red-700">{String(errors.acceptTerms.message)}</p>}
                 </div>
-                <HumanCheck key={`${step}-${human.version}`} action="register" onToken={human.setToken} />
-                <AuthSubmitButton disabled={!human.ready || !watch("acceptTerms")} busy={busy} loadingText="Sending code…">Send verification code</AuthSubmitButton>
+                
+                <AuthSubmitButton disabled={!watch("acceptTerms")} busy={busy} loadingText="Sending code…">Send verification code</AuthSubmitButton>
               </div>
             </form>
           ) : (
@@ -344,8 +339,8 @@ export default function RegisterPage() {
                 <b className="text-ink">{pendingEmail}</b>. Enter it below to activate your account.
               </p>
               <VerificationCodeField {...codeForm.register("code")} disabled={busy} autoFocus error={codeForm.formState.errors.code?.message} />
-              <HumanCheck key={`${step}-${human.version}`} action="register" onToken={human.setToken} />
-              <AuthSubmitButton disabled={!human.ready} busy={busy} loadingText="Verifying…">Verify &amp; create account</AuthSubmitButton>
+              
+              <AuthSubmitButton busy={busy} loadingText="Verifying…">Verify &amp; create account</AuthSubmitButton>
               <div className="flex items-center justify-between text-xs">
                 <button
                   type="button"
@@ -360,7 +355,7 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={resend}
-                  disabled={busy || resendIn > 0 || !human.ready}
+                  disabled={busy || resendIn > 0}
                   className="font-bold text-forest-700 hover:underline disabled:opacity-50"
                 >
                   {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}

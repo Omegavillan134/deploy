@@ -11,7 +11,7 @@ import Image from "next/image";
 import VerificationCodeField from "@/components/auth/VerificationCodeField";
 import useVerificationCountdown from "./useVerificationCountdown";
 import { clearVerification } from "@/lib/verification-state";
-import HumanCheck, { useHumanCheck } from "@/components/auth/HumanCheck";
+
 import AuthSubmitButton from "@/components/auth/AuthSubmitButton";
 import AuthToolbar from "@/components/auth/AuthToolbar";
 import styles from "./AuthLayout.module.css";
@@ -37,7 +37,7 @@ export default function LoginCard() {
   const [sessionExpired, setSessionExpired] = useState(false);
   useEffect(() => { setSessionExpired(new URL(window.location.href).searchParams.get("reason") === "session-expired"); }, []);
   const router = useRouter();
-  const human = useHumanCheck();
+
   const [step, setStep] = useState<"password" | "code">("password");
   const [pendingEmail, setPendingEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -57,7 +57,7 @@ export default function LoginCard() {
     setSubmitting(true);
     setError(null);
     try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); }
-    finally { human.reset(); setSubmitting(false); }
+    finally { setSubmitting(false); }
   };
 
   const onPassword = passForm.handleSubmit((v) =>
@@ -74,7 +74,7 @@ export default function LoginCard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...v,
-          humanToken: human.token,
+          
           rememberDevice: rememberDevice,
         }),
       });
@@ -96,7 +96,7 @@ export default function LoginCard() {
 
   const onVerify = codeForm.handleSubmit((v) =>
     run(async () => {
-      await post("/api/auth/otp/verify", { email: pendingEmail, code: v.code, rememberDevice: rememberDevice, humanToken: human.token });
+      await post("/api/auth/otp/verify", { email: pendingEmail, code: v.code, rememberDevice: rememberDevice });
       clearVerification("LOGIN", pendingEmail); pendingLogin.current = null;
       startTransition(() => { router.push("/dashboard"); router.refresh(); });
     })
@@ -111,7 +111,7 @@ export default function LoginCard() {
         body: JSON.stringify({
           ...passForm.getValues(),
           resend: true,
-          humanToken: human.token,
+
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -175,20 +175,20 @@ export default function LoginCard() {
               />
               Remember this device
             </label>
-            <HumanCheck key={`${step}-${human.version}`} action="login" onToken={human.setToken} />
-            <AuthSubmitButton disabled={!human.ready} busy={busy} loadingText="Verifying…">Continue</AuthSubmitButton>
+
+            <AuthSubmitButton busy={busy} loadingText="Verifying…">Continue</AuthSubmitButton>
 
           </form>
         ) : (
           <form onSubmit={onVerify} className="space-y-5" noValidate>
             <VerificationCodeField {...codeForm.register("code")} disabled={busy} autoFocus error={codeForm.formState.errors.code?.message} />
-            <HumanCheck key={`${step}-${human.version}`} action="login" onToken={human.setToken} />
-            <AuthSubmitButton disabled={!human.ready} busy={busy} loadingText="Verifying…">Verify &amp; sign in</AuthSubmitButton>
+
+            <AuthSubmitButton busy={busy} loadingText="Verifying…">Verify &amp; sign in</AuthSubmitButton>
             <div className="flex items-center justify-between text-xs">
               <button type="button" onClick={() => { setStep("password"); setError(null); }} className="font-bold text-forest-700 hover:underline">
                 ← Back
               </button>
-              <button type="button" onClick={resend} disabled={busy || resendIn > 0 || !human.ready} className="font-bold text-forest-700 hover:underline disabled:opacity-50">
+              <button type="button" onClick={resend} disabled={busy || resendIn > 0} className="font-bold text-forest-700 hover:underline disabled:opacity-50">
                 {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
               </button>
             </div>

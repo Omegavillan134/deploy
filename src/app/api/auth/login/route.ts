@@ -1,4 +1,3 @@
-import { verifyHuman } from "@/lib/human-check";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
@@ -39,8 +38,6 @@ export async function POST(req: Request) {
   if (!parsed.success)
     return Response.json({ error: "Invalid email or password." }, { status: 400 });
 
-  const humanError = await verifyHuman(req, body?.humanToken, "login");
-  if (humanError) return humanError;
   const accountLimit = await rateLimit(JSON.stringify(["login", "account", email.trim().toLowerCase()]), 3, 5 * 60_000, undefined, true);
   if (!accountLimit.ok) return Response.json({ error: accountLimit.unavailable ? "The service is temporarily unavailable. Please try again shortly." : `Too many attempts. Retry in ${accountLimit.retryAfterSec}s.` }, { status: accountLimit.unavailable ? 503 : 429, headers: { "Retry-After": String(accountLimit.retryAfterSec) } });
 

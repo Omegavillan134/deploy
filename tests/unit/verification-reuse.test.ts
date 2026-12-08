@@ -1,5 +1,4 @@
 import { TERMS_VERSION, PRIVACY_VERSION } from "@/lib/legal";
-vi.mock("@/lib/human-check", () => ({ verifyHuman: async () => null }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ user: vi.fn(), device: vi.fn(), otp: vi.fn(), create: vi.fn(), consume: vi.fn(), pending: vi.fn(), updatePending: vi.fn(), upsertPending: vi.fn(), expirePending: vi.fn(), password: vi.fn(), mail: vi.fn(), enroll: vi.fn(), release: vi.fn() }));
 vi.mock("@/lib/db", () => ({ db: { user: { findUnique: mocks.user }, device: { findUnique: mocks.device }, otpCode: { findFirst: mocks.otp, create: mocks.create, updateMany: mocks.consume }, pendingRegistration: { findUnique: mocks.pending, update: mocks.updatePending, upsert: mocks.upsertPending, updateMany: mocks.expirePending } } }));

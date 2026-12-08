@@ -1,4 +1,4 @@
-import { verifyHuman } from "@/lib/human-check";
+
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
@@ -30,8 +30,6 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Check your verification details." }, { status: 400 });
 
-  const humanError = await verifyHuman(req, body?.humanToken, "register");
-  if (humanError) return humanError;
   const accountLimit = await rateLimit(
     JSON.stringify(["register-verify", "account", rateEmail.trim().toLowerCase()]),
     3,
