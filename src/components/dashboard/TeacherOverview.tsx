@@ -31,7 +31,7 @@ export default async function TeacherOverview({ userId, firstName, lastName }: {
         <section className="card min-w-0 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-lg font-bold text-forest-900"><Icon name="pending_actions" className="text-forest-700" /> Upcoming deadlines</h2>
-            <Link href="/dashboard/assignments" aria-label="View all assignments" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-forest-800 hover:bg-mint-50">View all <Icon name="arrow_forward" className="text-base" /></Link>
+            <Link href="/dashboard/assignments" aria-label="View all assignments" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-forest-800 hover:bg-mint-200 hover:underline">View all <Icon name="arrow_forward" className="text-base" /></Link>
           </div>
           {dueSoon.length ? <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto hide-scrollbar overscroll-contain">{dueSoon.map(a => <li key={a.id}>
             <Link href={`/dashboard/classes/${a.classId}/assignments/${a.id}`} className="block rounded-xl border border-mint-100 p-3.5 hover:border-forest-700/40">

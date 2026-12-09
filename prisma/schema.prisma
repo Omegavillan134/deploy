@@ -304,6 +304,9 @@ model ClassMeeting {
   dayOfWeek Int    
   startTime String 
   endTime   String
+  recurring Boolean   @default(true)
+  startsOn  DateTime? @db.Date
+  endsOn    DateTime? @db.Date
 }
 
 model AttendanceRecord {

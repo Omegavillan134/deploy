@@ -5,7 +5,7 @@ export default function OverviewClasses({ classes }: { classes: { id: string; na
   return <section className="card min-w-0 overflow-hidden" aria-label="My classes">
     <div className="flex items-center justify-between gap-3 border-b border-mint-100 px-4 py-3">
       <h2 className="text-base font-bold text-forest-900">My classes</h2>
-      <Link href="/dashboard/classes" aria-label="View all my classes" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-forest-800 hover:bg-mint-50">View all <Icon name="arrow_forward" className="text-base" /></Link>
+      <Link href="/dashboard/classes" aria-label="View all my classes" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-forest-800 hover:bg-mint-200 hover:underline">View all <Icon name="arrow_forward" className="text-base" /></Link>
     </div>
     {classes.length ? <ul className="max-h-64 divide-y divide-mint-100 overflow-y-auto hide-scrollbar">
       {classes.slice(0, 3).map(c => <li key={c.id}><Link href={`/dashboard/classes/${c.id}`} className="flex min-w-0 items-center gap-3 px-4 py-3 hover:bg-mint-50/50">

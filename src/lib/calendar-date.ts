@@ -15,6 +15,10 @@ export function calendarDateFromKey(key: string) {
   return new Date(year, month - 1, day);
 }
 
+export function isRecurringHoliday(date: Date, month: number, day: number) {
+  return date.getMonth() + 1 === month && date.getDate() === day;
+}
+
 export function schoolDateTime(date: string, time: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
   const instant = new Date(`${date}T${time}:00+08:00`);

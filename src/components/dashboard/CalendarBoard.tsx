@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import SelectField from "@/components/ui/SelectField";
-import { calendarDateFromKey, schoolDateKey } from "@/lib/calendar-date";
-import { sortCalendarItems } from "@/lib/calendar-order";
+import { calendarDateFromKey, isRecurringHoliday, schoolDateKey } from "@/lib/calendar-date";
+import { clockMinutes, sortCalendarItems } from "@/lib/calendar-order";
 import { useRememberLoadingLayout } from "./LoadingLayoutMemory";
 
 export type CalItem = {
@@ -68,10 +68,24 @@ export default function CalendarBoard({
   items,
   initialTodayKey,
   classes = [],
+  recurringHolidays = [],
+  meetings = [],
 }: {
   items: CalItem[];
   initialTodayKey: string;
   classes?: { id: string; name: string }[];
+  recurringHolidays?: { id: string; name: string; month: number; day: number }[];
+  meetings?: {
+    id: string;
+    classId: string;
+    className: string;
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+    recurring: boolean;
+    startsOn: string | null;
+    endsOn: string | null;
+  }[];
 }) {
   const [todayKey, setTodayKey] = useState(initialTodayKey);
   const [cursor, setCursor] = useState(() =>
@@ -152,9 +166,65 @@ export default function CalendarBoard({
     };
   }, [mobileDetailOpen, closeMobileSheet]);
 
+  const days = useMemo(() => {
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(cursor);
+      d.setDate(cursor.getDate() + i);
+      return d;
+    });
+  }, [cursor]);
+
+  const recurringItems = useMemo(() => {
+    const list: CalItem[] = [];
+    for (const day of days) {
+      for (const holiday of recurringHolidays) {
+        if (!isRecurringHoliday(day, holiday.month, holiday.day)) continue;
+        const key = dateKeyFromDate(day);
+        list.push({
+          id: `hol-${holiday.id}-${key}`,
+          dateKey: key,
+          kind: "HOLIDAY",
+          allDay: true,
+          label: holiday.name,
+          title: holiday.name,
+          detail: "Recurring holiday / suspension",
+          color: "#8E24AA",
+        });
+      }
+    }
+    return list;
+  }, [days, recurringHolidays]);
+
   const filteredItems = useMemo(() => {
-    if (classFilter === "ALL") return items;
-    return items.filter(
+    const meetingItems: CalItem[] = [];
+    for (const day of days) {
+      const key = dateKeyFromDate(day);
+      for (const meeting of meetings) {
+        const occurs = meeting.recurring
+          ? day.getDay() === meeting.dayOfWeek &&
+            (!meeting.startsOn || key >= meeting.startsOn) &&
+            (!meeting.endsOn || key <= meeting.endsOn)
+          : !!meeting.startsOn && key === meeting.startsOn;
+        if (!occurs) continue;
+        meetingItems.push({
+          id: `mtg-${meeting.id}-${key}`,
+          dateKey: key,
+          timeLabel: `${meeting.startTime}–${meeting.endTime}`,
+          startMinutes: clockMinutes(meeting.startTime) ?? undefined,
+          kind: "CLASS_SESSION",
+          label: meeting.className,
+          title: meeting.className,
+          detail: `Class session · ${meeting.startTime}–${meeting.endTime}`,
+          color: "#43A047",
+          href: `/dashboard/classes/${meeting.classId}`,
+          classId: meeting.classId,
+          className: meeting.className,
+        });
+      }
+    }
+    const source = meetingItems.length ? [...items, ...recurringItems, ...meetingItems] : [...items, ...recurringItems];
+    if (classFilter === "ALL") return source;
+    return source.filter(
       (it) =>
         it.kind === "HOLIDAY" ||
         it.classId === classFilter ||
@@ -162,7 +232,7 @@ export default function CalendarBoard({
           classes.find((c) => c.id === classFilter)?.name &&
           it.detail.includes(classes.find((c) => c.id === classFilter)!.name))
     );
-  }, [items, classFilter, classes]);
+  }, [items, recurringItems, meetings, days, classFilter, classes]);
 
   const byKey = useMemo(() => {
     const map = new Map<string, CalItem[]>();
@@ -181,14 +251,6 @@ export default function CalendarBoard({
     for (const [key, list] of map) map.set(key, sortCalendarItems(list));
     return map;
   }, [filteredItems]);
-
-  const days = useMemo(() => {
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(cursor);
-      d.setDate(cursor.getDate() + i);
-      return d;
-    });
-  }, [cursor]);
 
   const selectedItems = byKey.get(selectedKey) ?? [];
   useRememberLoadingLayout("/dashboard/calendar", { days: 7, selected: selectedItems.length,

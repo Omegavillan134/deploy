@@ -8,7 +8,7 @@ import { schoolDateKey } from "@/lib/calendar-date";
 
 
 
-import { clockMinutes, schoolTimeMinutes } from "@/lib/calendar-order";
+import { schoolTimeMinutes } from "@/lib/calendar-order";
 
 function dateKey(d: Date) {
   return schoolDateKey(d);
@@ -158,44 +158,38 @@ export default async function CalendarPage() {
   }
 
   for (const h of holidays) {
+    if (h.recurring) continue;
     const d = new Date(h.date);
-    const y = new Date().getFullYear();
     push({
-      id: `hol-${h.id}-${d.getMonth()}-${d.getDate()}`,
-      dateKey: dateKey(h.recurring ? new Date(y, d.getMonth(), d.getDate()) : d),
+      id: `hol-${h.id}`,
+      dateKey: dateKey(d),
       kind: "HOLIDAY",
       allDay: true,
       label: h.name,
       title: h.name,
-      detail: h.recurring ? "Recurring holiday / suspension" : "Holiday / suspension",
+      detail: "Holiday / suspension",
       color: "#8E24AA",
     });
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  for (let offset = -7; offset < 84; offset++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + offset);
-    const dow = d.getDay();
-    for (const m of meetings) {
-      if (m.dayOfWeek !== dow) continue;
-      push({
-        id: `mtg-${m.id}-${dateKey(d)}`,
-        dateKey: dateKey(d),
-        timeLabel: `${m.startTime}–${m.endTime}`,
-        startMinutes: clockMinutes(m.startTime) ?? undefined,
-        kind: "CLASS_SESSION",
-        label: m.class.name,
-        title: m.class.name,
-        detail: `Class session · ${m.startTime}–${m.endTime}`,
-        color: "#43A047",
-        href: `/dashboard/classes/${m.classId}`,
-        classId: m.classId,
-        className: m.class.name,
-      });
-    }
-  }
+  const recurringHolidays = holidays
+    .filter((h) => h.recurring)
+    .map((h) => {
+      const d = new Date(h.date);
+      return { id: h.id, name: h.name, month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+    });
+
+  const meetingSummaries = meetings.map((m) => ({
+    id: m.id,
+    classId: m.classId,
+    className: m.class.name,
+    dayOfWeek: m.dayOfWeek,
+    startTime: m.startTime,
+    endTime: m.endTime,
+    recurring: m.recurring,
+    startsOn: m.startsOn ? m.startsOn.toISOString().slice(0, 10) : null,
+    endsOn: m.endsOn ? m.endsOn.toISOString().slice(0, 10) : null,
+  }));
 
   const now = new Date();
 
@@ -210,7 +204,7 @@ export default async function CalendarPage() {
         )}
       </div>
       <div className="flex-1 min-h-0 flex flex-col w-full">
-        <CalendarBoard items={items} initialTodayKey={schoolDateKey(now)} classes={filterClasses} />
+        <CalendarBoard items={items} initialTodayKey={schoolDateKey(now)} classes={filterClasses} recurringHolidays={recurringHolidays} meetings={meetingSummaries} />
       </div>
     </div>
   );

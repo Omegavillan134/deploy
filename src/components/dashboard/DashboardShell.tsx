@@ -97,10 +97,12 @@ export default function DashboardShell({
     <div className="dashboard-shell fixed inset-0 h-dvh max-h-dvh min-w-0 bg-mint-50/40 overflow-hidden flex flex-col">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col border-r border-mint-100 bg-white lg:flex h-dvh">
         <div className="flex h-16 items-center gap-3 px-6 border-b border-mint-100">
+          <Link href="/dashboard" className="flex items-center gap-3">
           <Image src="/logo.png" alt="CVSU LMS" width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl object-cover" />
           <span className="leading-tight">
             <span className="block font-extrabold text-forest-900">CVSU LMS</span>
           </span>
+          </Link>
         </div>
         <nav className="flex-1 min-h-0 overflow-y-auto hide-scrollbar space-y-1 p-4" aria-label="Dashboard">
           {nav[user.role].filter((l) => l.href !== "/dashboard/settings").map((l) => (

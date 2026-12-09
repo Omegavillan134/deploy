@@ -98,7 +98,7 @@ Authentication allows up to 3 requests per account and browser/device within eac
 
 A random HttpOnly security cookie identifies a browser for 180 days and remains after logout. Wi-Fi changes do not reset its counter. Private browsing, another browser, or cleared cookies can change this identifier, so independent account and IP limits remain in place. Only keyed hashes are stored in the counter table; passwords, email addresses, and device IDs are not stored there. Counters are separate from remembered-device sign-in trust.
 
-Device and IP limits run before the human check. Account attempts are counted only after the human check succeeds, so requests with missing or forged tokens cannot consume another account's allowance. Tokens are validated server-side for success, action and hostname. Production rejects Cloudflare's public test credentials. Cloudflare rejects expired or already-used tokens, and the form requests a new check after each request. The 10-minute email-code countdown remains separate from the 5-minute Turnstile token expiry. No CAPTCHA guarantees that all bots will be blocked; shared limits continue to apply even if a bot passes the human check.
+Device and IP limits apply to each authentication request. Account attempts are counted per account and device within each endpoint's window, so shared IP limits still protect the service even when many people use the same network. The 10-minute email-code countdown remains separate from those windows. No rate limit guarantees that all bots will be blocked; shared limits continue to apply.
 
 ## Privacy, terms, and cookies
 
@@ -106,9 +106,7 @@ Public notices are available at `/privacy` and `/terms`. The cookie notice expla
 
 New registrations require an unchecked-by-default Terms acceptance and Privacy Policy acknowledgment. Both registration endpoints validate the current versions from `src/lib/legal.ts`. Verified accounts record those versions and the server timestamp in `UserAgreement`, in the same transaction that creates the user. Existing accounts are not backfilled or treated as having accepted.
 
-Apply `npm run db:update` to each target database before deploying this registration change. It adds `UserAgreement` without modifying existing records. The configured local Neon database has been updated; confirm Vercel uses that same database or apply the update to its target. No environment keys are needed for these pages or the cookie notice.
-
-Deploy the privacy page before changing the Cloudflare widget to Invisible. Keep server-side Turnstile token validation enabled. Publishing the notice alone does not change the Cloudflare widget mode.
+Apply `npm run db:update` to each target database before deploying this registration change. It adds `UserAgreement` without modifying existing records. Confirm Vercel uses the intended database or apply the update to its target. No environment keys are needed for these pages or the cookie notice.
 
 ## Session expiry and successful sign-ins
 

@@ -56,10 +56,10 @@ html:not([data-lms-theme]):has([data-lms-saved-theme="dark"]) { @apply lms-dark-
 
 html {
   scroll-behavior: smooth;
-  font-size: 20px;
+  font-size: 18.5px;
   overflow-x: hidden;
 }
-html[data-lms-text-size="large"] { font-size: 18px; }
+html[data-lms-text-size="large"] { font-size: 25px; }
 html[data-lms-reduced-motion="true"] *,
 html[data-lms-reduced-motion="true"] *::before,
 html[data-lms-reduced-motion="true"] *::after {

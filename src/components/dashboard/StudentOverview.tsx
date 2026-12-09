@@ -61,7 +61,7 @@ export default async function StudentOverview({
         <section className="card flex h-64 min-h-0 flex-col overflow-hidden p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-forest-900 flex items-center gap-2"><Icon name="pending_actions" className="text-forest-700" /> Due soon</h2>
-            <Link href="/dashboard/assignments" aria-label="View all assignments" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-forest-800 hover:bg-mint-50">View all <Icon name="arrow_forward" className="text-base" /></Link>
+            <Link href="/dashboard/assignments" aria-label="View all assignments" className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-forest-800 hover:bg-mint-200 hover:underline">View all <Icon name="arrow_forward" className="text-base" /></Link>
           </div>
           {todo.length === 0 ? (
             <div className="flex flex-1 items-center justify-center py-6 text-center"><p className="text-sm text-ink-soft">All caught up. Nothing due.</p></div>

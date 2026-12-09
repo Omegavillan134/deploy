@@ -10,6 +10,7 @@ import Icon from "@/components/ui/Icon";
 
 import ClassworkPanel from "@/components/dashboard/class/ClassworkPanel";
 import PeopleList from "@/components/dashboard/class/PeopleList";
+import ClassSchedule from "@/components/dashboard/class/ClassSchedule";
 import ContentActions from "@/components/dashboard/class/ContentActions";
 import ClassLiveUpdates from "@/components/dashboard/class/ClassLiveUpdates";
 import { classContentVersion } from "@/lib/class-content-version";
@@ -39,16 +40,28 @@ export default async function ClassPage({
 
   const tab = (await searchParams).tab ?? "stream";
 
-  const [announcements, assignments, materials, enrollments] = await Promise.all([
+  const [announcements, assignments, materials, enrollments, meetings] = await Promise.all([
     db.announcement.findMany({ where: { classId: cls.id }, include: { attachments: true }, orderBy: { createdAt: "desc" } }),
     db.assignment.findMany({ where: { classId: cls.id }, include: { attachments: { select: { id: true, fileName: true } } }, orderBy: { createdAt: "desc" } }),
     db.material.findMany({ where: { classId: cls.id }, orderBy: { createdAt: "desc" } }),
     db.enrollment.findMany({ where: { classId: cls.id, user: { role: "STUDENT" } }, include: { user: true } }),
+    db.classMeeting.findMany({ where: { classId: cls.id }, orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }] }),
   ]);
+
+  const meetingSummaries = meetings.map((m) => ({
+    id: m.id,
+    dayOfWeek: m.dayOfWeek,
+    startTime: m.startTime,
+    endTime: m.endTime,
+    recurring: m.recurring,
+    startsOn: m.startsOn ? m.startsOn.toISOString().slice(0, 10) : null,
+    endsOn: m.endsOn ? m.endsOn.toISOString().slice(0, 10) : null,
+  }));
 
   const tabs = [
     { id: "stream", label: "Stream" },
     { id: "classwork", label: "Classwork" },
+    { id: "schedule", label: "Schedule" },
     { id: "people", label: "People" },
   ];
 
@@ -166,6 +179,12 @@ export default async function ClassPage({
             </div>
           </section>
         } />
+      )}
+
+      {tab === "schedule" && (
+        <div className="dash-scroll hide-scrollbar">
+          <ClassSchedule classId={cls.id} meetings={meetingSummaries} canEdit={isTeacher} />
+        </div>
       )}
 
       {tab === "people" && (

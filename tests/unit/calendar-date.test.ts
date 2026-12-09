@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calendarDateFromKey, schoolDateKey } from "@/lib/calendar-date";
+import { calendarDateFromKey, isRecurringHoliday, schoolDateKey } from "@/lib/calendar-date";
 
 describe("calendar school date", () => {
   it.each([
@@ -14,5 +14,13 @@ describe("calendar school date", () => {
   it("preserves month-end dates rather than clamping to the 28th", () => {
     const day = calendarDateFromKey("2026-01-31");
     expect([day.getFullYear(), day.getMonth(), day.getDate()]).toEqual([2026, 0, 31]);
+  });
+});
+
+describe("recurring holidays", () => {
+  it("matches the same month and day in any year", () => {
+    expect(isRecurringHoliday(calendarDateFromKey("2027-01-01"), 1, 1)).toBe(true);
+    expect(isRecurringHoliday(calendarDateFromKey("2030-12-25"), 12, 25)).toBe(true);
+    expect(isRecurringHoliday(calendarDateFromKey("2027-01-02"), 1, 1)).toBe(false);
   });
 });

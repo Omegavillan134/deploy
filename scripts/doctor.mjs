@@ -39,12 +39,11 @@ if (applicationUrl) {
     else pass("Application URL has the expected format");
   } catch { fail("Application URL is invalid"); }
 }
-for (const name of ["NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY", "MAIL_WEBHOOK_URL", "MAIL_WEBHOOK_SECRET"]) {
+for (const name of ["MAIL_WEBHOOK_URL", "MAIL_WEBHOOK_SECRET"]) {
   if (production) requireValue(name);
   else process.env[name]?.trim() ? pass(`${name} is configured locally`) : warn(`${name} must be configured in Vercel Production`);
 }
 if (production) {
-  if ([process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, process.env.TURNSTILE_SECRET_KEY].some(value => value && /^[123]x0{10}/.test(value))) fail("Production cannot use Turnstile test keys");
   if (process.env.ALLOW_DEVCODES === "true") warn("Disable development verification codes in Vercel; production code already ignores this flag");
   for (const relay of (process.env.MAIL_WEBHOOK_URL || "").split(",").map(value => value.trim()).filter(Boolean)) {
     try { if (new URL(relay).protocol !== "https:") fail("Production email relays require HTTPS"); }

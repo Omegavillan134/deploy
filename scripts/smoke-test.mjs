@@ -7,7 +7,7 @@ const request = async path => {
   const text = (response.headers.get("content-type") || "").includes("text") || (response.headers.get("content-type") || "").includes("json") ? await response.text() : "";
   return { response, text };
 };
-const privateContent = text => /postgres(?:ql)?:\/\/|DATABASE_URL|NEXTAUTH_SECRET|TURNSTILE_SECRET_KEY|PrismaClient(?:Initialization|KnownRequest)Error/.test(text);
+const privateContent = text => /postgres(?:ql)?:\/\/|DATABASE_URL|NEXTAUTH_SECRET|PrismaClient(?:Initialization|KnownRequest)Error/.test(text);
 const loginRedirect = ({ response, text }) => {
   const location = response.headers.get("location");
   if (location && [301, 302, 303, 307, 308].includes(response.status)) {
